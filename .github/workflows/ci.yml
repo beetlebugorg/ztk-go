@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - uses: acifani/setup-tinygo@v2
+        with:
+          tinygo-version: "0.44.0"
+          install-binaryen: "true"
+      - name: Check the format
+        run: test -z "$(gofmt -l tk examples)"
+      - name: Build each example
+        run: make
+      - name: List the modules
+        run: ls -l dist
